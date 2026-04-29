@@ -9,8 +9,8 @@ STATE_DIR="${XDG_RUNTIME_DIR:-/tmp}"
 STATE_FILE="$STATE_DIR/shout.pid"
 AUDIO_FILE="$STATE_DIR/shout.wav"
 
-WHISPER_CLI="whisper-cli"
-WHISPER_MODEL="/usr/share/whisper.cpp-model-tiny.en/ggml-tiny.en.bin"
+WHISPER_IMAGE="ghcr.io/ggml-org/whisper.cpp:main"
+WHISPER_MODEL="${HOME}/.local/share/whisper/ggml-tiny.en.bin"
 
 recording="false"
 if [[ -f "$STATE_FILE" ]]; then
@@ -31,8 +31,12 @@ if [[ "$recording" == "true" ]]; then
 
     notify-send -t 1000 -h string:x-canonical-private-synchronous:shout "shout" "Processing..."
 
-    # Transcribe (file is positional arg, strip leading whitespace)
-    TEXT=$("$WHISPER_CLI" -m "$WHISPER_MODEL" --no-timestamps "$AUDIO_FILE" 2>/dev/null | grep -v '^\[' | sed 's/^[[:space:]]*//' | tr -d '\n')
+    # Transcribe via Docker (file is positional arg, strip leading whitespace)
+    TEXT=$(docker run --rm \
+        -v "$WHISPER_MODEL:/models/model.bin" \
+        -v "$AUDIO_FILE:/audio.wav" \
+        "$WHISPER_IMAGE" \
+        "whisper-cli -m /models/model.bin --no-timestamps -np -f /audio.wav" 2>/dev/null | sed 's/^[[:space:]]*//' | tr -d '\n')
 
     # Type it out and press Enter
     if [[ -n "$TEXT" ]]; then
