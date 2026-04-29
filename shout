@@ -40,8 +40,8 @@ if [[ "$recording" == "true" ]]; then
 
     # Type it out and press Enter
     if [[ -n "$TEXT" ]]; then
-        wtype "$TEXT"
-        wtype -k Return
+        xdotool type "$TEXT"
+        xdotool key Return
     else
         notify-send -t 2000 "shout" "No speech detected"
     fi
