@@ -40,8 +40,7 @@ if [[ "$recording" == "true" ]]; then
 
     # Type it out and press Enter
     if [[ -n "$TEXT" ]]; then
-        xdotool type "$TEXT"
-        xdotool key Return
+        { printf 'type '; printf '%s' "$TEXT"; printf '\nkey enter\n'; } | dotool
     else
         notify-send -t 2000 "shout" "No speech detected"
     fi
